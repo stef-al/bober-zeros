@@ -1,4 +1,4 @@
-✔ [6585/6587] Built Bober (4.2s)
+✔ [6585/6587] Built Bober (4.3s)
 Build completed successfully (6587 jobs).
 replaying Bober
 axiom propext {a b : Prop} : Iff a b → Eq a b
