@@ -1,7 +1,7 @@
 # Real zeros of Σ aₙ/(t² + n²): a solution to Bober's problem
 
 > **Status.** An independent AI referee checked the proof step by step and found it correct.
-> It has **not** yet been reviewed by a human expert. The Lean formalization (`Bober.lean`) is in progress.
+> It has **not** yet been reviewed by a human expert. A complete Lean 4 proof of the main theorem is in `Bober.lean` (checked by Lean's kernel; see the README).
 
 ## The problem
 
