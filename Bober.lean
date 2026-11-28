@@ -670,8 +670,8 @@ theorem blaschke_real_zeros {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f RHP) 
     have h1 : Tendsto Real.log (𝓝 1) (𝓝 (Real.log 1)) :=
       (Real.continuousAt_log one_ne_zero).tendsto
     rw [Real.log_one] at h1
-    have h2 := ((h1.mono_left nhdsWithin_le_nhds).const_mul (S.card : ℝ)).const_sub
-      (Real.log (C / ‖f (τ : ℂ)‖))
+    have h1' : Tendsto Real.log (𝓝[<] 1) (𝓝 0) := h1.mono_left nhdsWithin_le_nhds
+    have h2 := (h1'.const_mul (S.card : ℝ)).const_sub (Real.log (C / ‖f (τ : ℂ)‖))
     simpa using h2
   apply ge_of_tendsto hlim
   have hmem : Set.Ioo (max r₀ (1 / 2)) 1 ∈ 𝓝[<] (1 : ℝ) :=
@@ -870,3 +870,5 @@ theorem bober (a : ℕ → ℂ) (ha : ∀ n, a n = 1 ∨ a n = -1) :
   exact hbound X
 
 end Bober
+
+#print axioms Bober.bober
