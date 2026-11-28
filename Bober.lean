@@ -607,7 +607,7 @@ theorem blaschke_real_zeros {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f RHP) 
     (div_lt_one (by linarith [(hS x hx).1])).mpr (by linarith)
   have hinj : Set.InjOn (fun x : ℝ => ((wx x : ℝ) : ℂ)) S := by
     intro x hx y hy hxy
-    have hxy' : wx x = wx y := by exact_mod_cast hxy
+    have hxy' : wx x = wx y := Complex.ofReal_injective hxy
     simp only [hwx_def] at hxy'
     have hx0 : x + τ ≠ 0 := by linarith [(hS x hx).1]
     have hy0 : y + τ ≠ 0 := by linarith [(hS y hy).1]
@@ -774,7 +774,7 @@ theorem ncard_isLittleO_of_summable {Z : Set ℝ} (hpos : ∀ x ∈ Z, 0 < x)
       apply hev.subset
       intro z hz
       have h1 := hkey X z hz
-      simp only [Set.mem_setOf_eq, Set.mem_Iio, not_lt]
+      simp only [Set.mem_ofPred_eq, not_lt]
       rw [div_le_iff₀ hX]
       linarith
   refine ⟨hfin, ?_⟩
