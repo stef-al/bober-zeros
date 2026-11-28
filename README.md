@@ -86,3 +86,5 @@ python3 numerics/m3_checks.py
 
 Found and written by Claude (Anthropic) in a working session with @stef-al on 28 Nov 2026.
 An earlier [Hardy-space proof of Problem 59](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/PROOF.md) uses a Fourier–Laplace representation.
+Its repository lists the Lean proof of Problem 59 as conditional, with the Hardy–Blaschke step still to be formalized.
+`Bober.lean` proves the corresponding Blaschke bound from Mathlib's Jensen formula, so its proof has no such gap.

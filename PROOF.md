@@ -138,8 +138,8 @@ of each bracket to give a lower estimate. Grids can miss zeros, and an infinite 
 
 ## References
 
-- AIM workshop *AI and Number Theory*, May 2026, Problem 59 (J. Bober). [Workshop archive](https://www.aimath.org/workshops/aint26/) · [Problem 59 transcription](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/STATEMENT.md) · [Real-series Lean statement](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Formal/Statement.lean).
-- An earlier proof uses the Fourier–Laplace transform and the half-plane Hardy space. [AINT Lean Solutions, Problem 59](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/PROOF.md).
+- AIM workshop *AI and Number Theory*, May 2026, Problem 59 (J. Bober). [Problem list (PDF)](https://www.aimath.org/pastworkshops/aint26problemlist.pdf) · [Workshop archive](https://www.aimath.org/workshops/aint26/) · [Problem 59 transcription](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/STATEMENT.md) · [Real-series Lean statement](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Formal/Statement.lean).
+- An earlier proof, found with GPT-5.6 Pro, uses the Fourier–Laplace transform and the half-plane Hardy space. Its Lean proof is conditional on the Hardy–Blaschke step. [AINT Lean Solutions, Problem 59](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/PROOF.md).
 - [Mathlib, `JensenFormula.lean`](https://github.com/leanprover-community/mathlib4/blob/14d32ecef4abe0099411353a190e98df56173621/Mathlib/Analysis/Complex/JensenFormula.lean): Jensen's formula as used in the Lean proof.
 - Standard background: J. B. Garnett, *Bounded Analytic Functions* (Blaschke condition for the Nevanlinna class);
   B. Ya. Levin, *Lectures on Entire Functions*.
