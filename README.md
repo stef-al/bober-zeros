@@ -19,7 +19,7 @@ $\sum 1/t_k < \infty$.
 | Part | State |
 | --- | --- |
 | Human-readable proof | Complete. An independent AI referee found it correct. Not yet reviewed by a human expert. |
-| Lean formalization | In progress: every step is stated; remaining gaps are marked `sorry` (CI reports the count). |
+| Lean formalization | Full proof written (no `sorry`); being checked by CI. The formal route uses cruder polynomial bounds and covers `‖a 0‖ = 1`, `‖a n‖ ≤ 1`. |
 
 ## Building the Lean proof
 

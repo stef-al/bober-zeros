@@ -2,7 +2,11 @@ name: Lean build
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -36,6 +40,7 @@ jobs:
       - name: Summary
         if: always()
         run: |
+          touch build.log
           {
             echo "### Lean build"
             echo "- errors: $(grep -c 'error:' build.log || true)"
@@ -51,3 +56,19 @@ jobs:
         with:
           name: build-log
           path: build.log
+
+      # Keep the latest log on the `ci-logs` branch so it can be read with plain git.
+      - name: Publish build log to ci-logs branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/ci-logs && cd /tmp/ci-logs
+          git init -q -b ci-logs
+          cp "$GITHUB_WORKSPACE/build.log" build.log 2>/dev/null || echo "no build log" > build.log
+          echo "$GITHUB_SHA" > sha.txt
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Build log for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-logs
