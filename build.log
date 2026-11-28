@@ -1,0 +1,6 @@
+⚠ [18341/18343] Replayed Bober
+warning: Bober.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: Bober.lean:874:0: 'Bober.bober' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18342/18343] Ran Bober:irArts
+warning: Bober.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (18343 jobs).
