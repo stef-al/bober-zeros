@@ -1,0 +1,53 @@
+name: Lean build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore .lake cache
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+
+      - name: Resolve dependencies
+        run: lake update
+
+      - name: Fetch prebuilt Mathlib
+        run: lake exe cache get
+
+      - name: Build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Lean build"
+            echo "- errors: $(grep -c 'error:' build.log || true)"
+            echo "- sorry warnings: $(grep -c "declaration uses 'sorry'" build.log || true)"
+            echo '```'
+            grep -E "error:|sorry" build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
