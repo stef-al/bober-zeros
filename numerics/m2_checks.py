@@ -7,7 +7,7 @@ g(u) = e^u s(e^u) = 1/2 * sum_n (a_n/n) sech(u - log n),  analytic on |Im u| < p
 (C) Converse:         k zeros in [T,2T]  =>  t|s(t)| <= 22.21 e^{-0.772 k} on all of [T,2T] [Lemma 3]
 """
 import numpy as np
-from m1_baseline import sequences, s_on_grid, N
+from m1_baseline import sequences, s_on_grid, sign_change_brackets, N
 
 C_M = np.pi / (2 * np.cos(1.5))            # 22.206...
 KAPPA = np.log(1.5 / np.log(2))            # 0.77198...
@@ -32,10 +32,11 @@ def main():
     x = rng.uniform(-2, 7, 600)
     y = rng.uniform(-1.5, 1.5, 600)
     u = x + 1j * y
-    tail = np.exp(x) / N / np.cos(y)          # truncation error bound for n > N
     worstA = 0.0
     for name, a in seqs.items():
-        r = (np.abs(g_complex(a, u)) - tail) * np.cos(y) / (np.pi / 2)
+        r = np.abs(g_complex(a, u)) * np.cos(y) / (np.pi / 2)
+        if not np.all(r <= 1):
+            raise AssertionError(f"{name}: strip bound failed for the finite sum")
         worstA = max(worstA, r.max())
         print(f"   {name:22s} max ratio = {r.max():.4f}")
     print(f"   => worst ratio over all sequences: {worstA:.4f}  ({'PASS' if worstA <= 1 else 'FAIL'})")
@@ -48,7 +49,8 @@ def main():
             T = 2.0 ** j
             t = np.linspace(T, 2 * T, 2001)
             s = s_on_grid(a, t)
-            k = int(np.count_nonzero(np.signbit(s[1:]) != np.signbit(s[:-1])))   # lower bound on N(T)
+            left, _ = sign_change_brackets(t, s)
+            k = len(left)
             tm = np.linspace(1.2172 * T, 1.6431 * T, 401)
             gm = np.abs(tm * s_on_grid(a, tm))
             m = gm.max()
@@ -63,6 +65,8 @@ def main():
     for name, T, k, bB, mg, bC in rows:
         print(f"   {name:22s} T={T:3d}: zeros>={k}, Lemma-2 bound {bB:5.2f};  max t|s| = {mg:.2e} <= {bC:.2f} (Lemma 3)")
     print(f"   windows checked: {len(seqs)*8}, windows containing zeros: {len(rows)}, violations: {fails}")
+    if fails:
+        raise AssertionError(f"{fails} sampled window bounds failed")
 
 
 if __name__ == "__main__":

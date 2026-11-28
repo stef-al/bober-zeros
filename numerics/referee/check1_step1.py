@@ -41,6 +41,8 @@ for t in pts:
         continue
     cnt += 1
     g = G(t)
+    if not np.isfinite(g):
+        raise ValueError(f"non-finite majorant at {t}")
     b = 12 + 2 * np.log(2 * abs(t) + 2)
     if g - b > worst:
         worst = g - b
@@ -49,6 +51,8 @@ for t in pts:
         worst_b = b
 print("points checked:", cnt)
 print("max of G(t) - bound:", worst, "at t=", worst_t, "G=", worst_g, "bound=", worst_b)
+if worst > 0:
+    raise AssertionError(f"the sampled majorant exceeds the Step 1 bound at {worst_t}")
 
 # ratio G / (log(2|t|+2)) asymptotically, on the line Re t=0 at dist 1/4
 for m in [10, 100, 1000, 3000]:
