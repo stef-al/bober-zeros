@@ -377,13 +377,14 @@ lemma differentiableOn_s (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) : Diffe
     rw [norm_div, hC₀, div_mul_div_comm, mul_one, div_le_div_iff₀ hNpos hX]
     have := mul_le_mul_of_nonneg_right (ha n) hX.le
     linarith
-  have hdiff : DifferentiableOn ℂ (fun w => ∑' n : ℕ, a n / (w ^ 2 + m n ^ 2)) (ball z δ) := by
+  have hdiff : DifferentiableOn ℂ (s a) (ball z δ) := by
+    unfold s
     refine differentiableOn_tsum_of_summable_norm (summable_inv_sq.mul_left C₀) ?_ isOpen_ball
       hbd
     intro n
-    refine DifferentiableOn.div (differentiableOn_const _) (by fun_prop) ?_
-    intro w hw
-    exact denom_ne_zero (lt_of_lt_of_le hδ0 (hre_ball w hw)) n
+    have h1 : DifferentiableOn ℂ (fun w : ℂ => w ^ 2 + m n ^ 2) (ball z δ) := by fun_prop
+    exact (differentiableOn_const (a n)).div h1
+      (fun w hw => denom_ne_zero (lt_of_lt_of_le hδ0 (hre_ball w hw)) n)
   exact (hdiff.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hδ0))).differentiableWithinAt
 
 lemma differentiableOn_G (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) : DifferentiableOn ℂ (G a) RHP := by
@@ -498,7 +499,7 @@ lemma phi_real {τ x : ℝ} (hτ : 0 < τ) (hx : τ < x) :
 lemma one_le_divisor {h : ℂ → ℂ} {U : Set ℂ} (hh : AnalyticOnNhd ℂ h U) {u : ℂ} (hu : u ∈ U)
     (hzero : h u = 0) (hfin : analyticOrderAt h u ≠ ⊤) :
     1 ≤ MeromorphicOn.divisor h U u := by
-  rw [hh.divisor_apply hu]
+  rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hh hu]
   obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hfin
   have hne : analyticOrderAt h u ≠ 0 := (hh u hu).analyticOrderAt_ne_zero.mpr hzero
   rw [← hk] at hne ⊢
@@ -524,7 +525,7 @@ lemma jensen_lower {h : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
     (hh : AnalyticOnNhd ℂ h (closedBall 0 r)) (h0 : h 0 ≠ 0) (W : Finset ℂ)
     (hW : ∀ u ∈ W, u ∈ closedBall (0 : ℂ) r ∧ u ≠ 0 ∧ h u = 0 ∧ analyticOrderAt h u ≠ ⊤) :
     ∑ u ∈ W, Real.log (r * ‖u‖⁻¹) ≤
-      circleAverage (fun w => Real.log ‖h w‖) 0 r - Real.log ‖h 0‖ := by
+      Real.circleAverage (fun w => Real.log ‖h w‖) 0 r - Real.log ‖h 0‖ := by
   have hr' : |r| = r := abs_of_pos hr
   have hh' : AnalyticOnNhd ℂ h (closedBall 0 |r|) := by rw [hr']; exact hh
   rw [hh'.circleAverage_log_norm h0, add_sub_cancel_right]
@@ -533,7 +534,7 @@ lemma jensen_lower {h : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
     intro u
     by_cases hu : u ∈ closedBall (0 : ℂ) |r|
     · apply mul_nonneg
-      · exact_mod_cast hh'.divisor_nonneg u
+      · exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hh' u
       · rw [zero_sub, norm_neg]
         rcases (norm_nonneg u).eq_or_lt with hu0 | hu0
         · simp [← hu0]
@@ -591,9 +592,9 @@ theorem blaschke_real_zeros {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f RHP) 
   have hphi_diff : DifferentiableOn ℂ (phi τ) (ball (0 : ℂ) 1) := by
     intro w hw
     have hw1 := one_sub_ne_zero_of_norm_lt (mem_ball_zero_iff.mp hw)
-    unfold phi
-    apply DifferentiableAt.differentiableWithinAt
-    exact DifferentiableAt.div (by fun_prop) (by fun_prop) hw1
+    have hc : DifferentiableAt ℂ (fun w : ℂ => (τ : ℂ) * (1 + w)) w := by fun_prop
+    have hd : DifferentiableAt ℂ (fun w : ℂ => 1 - w) w := by fun_prop
+    exact (hc.div hd hw1).differentiableWithinAt
   have hh_an : AnalyticOnNhd ℂ h (ball (0 : ℂ) 1) :=
     (hf.comp hphi_diff hmaps).analyticOnNhd isOpen_ball
   have hh0 : h 0 = f (τ : ℂ) := by simp [hh_def, phi]
@@ -620,8 +621,8 @@ theorem blaschke_real_zeros {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f RHP) 
       ∑ x ∈ S, Real.log (r * (wx x)⁻¹) ≤ Real.log (C / ‖f (τ : ℂ)‖) := by
     intro r hr0 hr1 hrS
     have hhr : AnalyticOnNhd ℂ h (closedBall 0 r) := hh_an.mono (closedBall_subset_ball hr1)
-    have havg : circleAverage (fun w => Real.log ‖h w‖) 0 r ≤ Real.log C := by
-      apply circleAverage_mono_on_of_le_circle
+    have havg : Real.circleAverage (fun w => Real.log ‖h w‖) 0 r ≤ Real.log C := by
+      apply Real.circleAverage_mono_on_of_le_circle
       · apply MeromorphicOn.circleIntegrable_log_norm
         apply AnalyticOnNhd.meromorphicOn
         apply hhr.mono
@@ -761,7 +762,7 @@ theorem ncard_isLittleO_of_summable {Z : Set ℝ} (hpos : ∀ x ∈ Z, 0 < x)
     exact hz.2
   have hfin : ∀ X : ℝ, (Z ∩ Set.Iic X).Finite := by
     intro X
-    rcases le_or_lt X 0 with hX | hX
+    rcases le_or_gt X 0 with hX | hX
     · apply Set.Finite.subset Set.finite_empty
       intro z hz
       have h1 := hpos z hz.1
