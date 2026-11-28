@@ -8,6 +8,7 @@ and the final count is re-verified from scratch on a 4x finer grid.
 import sys
 import time
 import numpy as np
+from m1_baseline import s_on_grid
 
 N_BG = 2**16
 
@@ -18,17 +19,12 @@ def robust_sign_changes(s, tol):
 
 
 def s_from_scratch(a_free, tail, t):
-    M = len(a_free)
-    n2 = np.arange(1, M + 1, dtype=np.float64) ** 2
-    n2t = np.arange(M + 1, N_BG + 1, dtype=np.float64) ** 2
-    out = np.empty_like(t)
-    for i in range(0, len(t), 64):
-        tt = (t[i:i + 64, None]) ** 2
-        out[i:i + 64] = (a_free / (tt + n2)).sum(axis=1) + (tail / (tt + n2t)).sum(axis=1)
-    return out
+    return s_on_grid(np.concatenate((a_free, tail)), t, chunk=64)
 
 
 def anneal(T, steps, restarts, seed):
+    if not 1 <= 12 * T <= N_BG or steps < 0 or restarts < 1:
+        raise ValueError("require 1 <= 12*T <= N_BG, steps >= 0, and at least one restart")
     rng = np.random.default_rng(seed)
     h = 0.005 if T <= 32 else 0.008
     t = np.arange(T, 2 * T + h / 2, h)
@@ -43,6 +39,8 @@ def anneal(T, steps, restarts, seed):
         a = rng.choice([-1.0, 1.0], size=M)
         s = a @ K + bg
         z = robust_sign_changes(s, tol)
+        if z > best[0]:
+            best = (z, a.copy())
         temps = np.geomspace(2.0, 0.05, steps)
         picks = rng.integers(0, M, size=steps)
         u = rng.random(steps)

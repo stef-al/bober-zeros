@@ -1,4 +1,14 @@
-/-
+module
+
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.Complex.JensenFormula
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Data.Set.Card
+public import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Tactic.LinearCombination
+
+/-!
 # Bober's problem (AIM "AI and Number Theory" problem list, May 2026, Problem 59)
 
 For `a n ∈ {1, -1}` the function `s(t) = ∑_{n ≥ 1} a_n / (t² + n²)` (here indexed from `n = 0`
@@ -15,7 +25,8 @@ which is all the argument needs:
 * With `τ = 1/2` (there are no zeros in `(0, 1/2]` when `‖a 0‖ = 1`) this gives
   `∑ 1/x < ∞` over the positive zeros (`summable_inv_posZeros`), hence `o(X)` zeros (`bober`).
 -/
-import Mathlib
+
+@[expose] public section
 
 open Complex Filter Topology Metric Asymptotics
 open scoped Real
@@ -415,17 +426,20 @@ lemma G_ne_zero {a : ℕ → ℂ} {x : ℝ} (hx : 0 < x) (hs : s a (x : ℂ) ≠
 
 /-! ## No zeros near the origin when `‖a 0‖ = 1` -/
 
+lemma norm_term_real_le (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (x : ℝ) (n : ℕ) :
+    ‖a n / ((x : ℂ) ^ 2 + m n ^ 2)‖ ≤ 1 / ((n : ℝ) + 1) ^ 2 := by
+  have hden : (x : ℂ) ^ 2 + m n ^ 2 = ((x ^ 2 + ((n : ℝ) + 1) ^ 2 : ℝ) : ℂ) := by simp [m]
+  rw [norm_div, hden, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
+  apply div_le_div₀ zero_le_one (ha n) (by positivity)
+  nlinarith [sq_nonneg x]
+
 lemma s_ne_zero_of_small (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (ha0 : ‖a 0‖ = 1) {x : ℝ}
     (hx0 : 0 ≤ x) (hx : x ≤ 1 / 2) : s a (x : ℂ) ≠ 0 := by
   have hden : ∀ n : ℕ, (x : ℂ) ^ 2 + m n ^ 2 = ((x ^ 2 + ((n : ℝ) + 1) ^ 2 : ℝ) : ℂ) := by
     intro n
     simp [m]
   have hpos : ∀ n : ℕ, 0 < x ^ 2 + ((n : ℝ) + 1) ^ 2 := fun n => by positivity
-  have hterm : ∀ n : ℕ, ‖a n / ((x : ℂ) ^ 2 + m n ^ 2)‖ ≤ 1 / ((n : ℝ) + 1) ^ 2 := by
-    intro n
-    rw [norm_div, hden n, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hpos n)]
-    apply div_le_div₀ zero_le_one (ha n) (by positivity)
-    nlinarith [sq_nonneg x]
+  have hterm := norm_term_real_le a ha x
   have hsum : Summable (fun n : ℕ => a n / ((x : ℂ) ^ 2 + m n ^ 2)) :=
     Summable.of_norm_bounded summable_inv_sq hterm
   have hv1 : HasSum (fun n : ℕ => 1 / (((n + 1 : ℕ) : ℝ) + 1) ^ 2) (π ^ 2 / 6 - 1) := by
@@ -869,6 +883,29 @@ theorem bober (a : ℕ → ℂ) (ha : ∀ n, a n = 1 ∨ a n = -1) :
     Real.norm_of_nonneg (show (0 : ℝ) ≤ 1 + 2 * ((Z ∩ Set.Iic X).ncard : ℝ) by positivity)]
   exact hbound X
 
+/-- The real-series formulation of Problem 59, with convergence to zero expressed by `HasSum`. -/
+theorem bober_real (a : ℕ → ℝ) (ha : ∀ n, a n = 1 ∨ a n = -1) :
+    (fun X : ℝ => ({t : ℝ | -X < t ∧ t < X ∧
+      HasSum (fun n : ℕ => a n / (t ^ 2 + ((n : ℝ) + 1) ^ 2)) 0}.ncard : ℝ)) =o[atTop]
+      (fun X : ℝ => X) := by
+  let ac : ℕ → ℂ := fun n => (a n : ℂ)
+  have hac : ∀ n, ac n = 1 ∨ ac n = -1 := fun n => by
+    rcases ha n with h | h <;> simp [ac, h]
+  have hbound : ∀ n, ‖ac n‖ ≤ 1 := fun n => by rcases hac n with h | h <;> simp [h]
+  have hz (t : ℝ) : HasSum (fun n : ℕ => a n / (t ^ 2 + ((n : ℝ) + 1) ^ 2)) 0 ↔
+      s ac (t : ℂ) = 0 := by
+    have hsum : Summable (fun n : ℕ => ac n / ((t : ℂ) ^ 2 + m n ^ 2)) :=
+      Summable.of_norm_bounded summable_inv_sq (norm_term_real_le ac hbound t)
+    rw [← Complex.hasSum_ofReal]
+    simpa [ac, s, m] using hsum.hasSum_iff
+  simpa only [abs_lt, and_assoc, hz] using (bober ac hac).2
+
 end Bober
 
+/-- info: 'Bober.bober' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
 #print axioms Bober.bober
+
+/-- info: 'Bober.bober_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Bober.bober_real
