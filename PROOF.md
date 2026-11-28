@@ -111,9 +111,10 @@ As $s$ is even, the zeros in $(-X, X)$ number at most $2Z(X) + m_0$, where $m_0$
 
 ## Remarks
 
-- **Zeros in sectors.** Step 4 bounds $\sum \log(1/|w_k|)$ over complex zeros too, so in any sector
-  $|\arg t| \le \pi/2 - \delta$ the zeros satisfy $\sum 1/|t_k| < \infty$. Zeros near the imaginary axis are not
-  controlled, and that is where the complex reading of the problem fails.
+- **Zeros in sectors.** In $|\arg t|\le\pi/2-\delta$ with $0<\delta<\pi/2$ and $|t|\ge1$,
+  the weight $\operatorname{Re}t/(1+|t|^2)$ is at least $\sin(\delta)/(2|t|)$. Step 4 and the
+  finitely many zeros in the unit disk therefore give $\sum 1/|t_k|<\infty$ in that sector.
+  Near the imaginary axis the weight can be much smaller than $1/|t|$.
 - **Generality.** For $|a_n|=O(n^{1-\delta})$ with $\delta>0$, put $p=\max(0,1-\delta)<1$.
   The first range in Step 1 gains at most a factor $O((1+|t|)^p)$, and for $|t|\ge1$ the tail is
   $O(|t|\sum_{n>2|t|}n^{p-2})=O(|t|^p)$. Step 2 therefore gives polynomial growth, and
@@ -137,7 +138,7 @@ of each bracket to give a lower estimate. Grids can miss zeros, and an infinite 
 
 ## References
 
-- AIM workshop *AI and Number Theory*, May 2026, Problem 59 (J. Bober). [Original list](https://www.aimath.org/pastworkshops/aint26problemlist.pdf) · [Problem 59 transcription](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/STATEMENT.md).
+- AIM workshop *AI and Number Theory*, May 2026, Problem 59 (J. Bober). [Workshop archive](https://www.aimath.org/workshops/aint26/) · [Problem 59 transcription](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/STATEMENT.md) · [Real-series Lean statement](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Formal/Statement.lean).
 - An earlier proof uses the Fourier–Laplace transform and the half-plane Hardy space. [AINT Lean Solutions, Problem 59](https://github.com/Robertboy18/aint26-lean-solutions/blob/5d39e3d4d212dbeb39babd145046fe2f79bafb12/Problems/Problem59/Informal/PROOF.md).
 - [Mathlib, `JensenFormula.lean`](https://github.com/leanprover-community/mathlib4/blob/14d32ecef4abe0099411353a190e98df56173621/Mathlib/Analysis/Complex/JensenFormula.lean): Jensen's formula as used in the Lean proof.
 - Standard background: J. B. Garnett, *Bounded Analytic Functions* (Blaschke condition for the Nevanlinna class);

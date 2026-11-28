@@ -72,8 +72,8 @@ def main():
     for T in Ts:
         t0 = time.time()
         zb, zf, M, G = anneal(T, steps, 3, seed=1000 + T)
-        print(f"T={T:3d}: best zeros in [T,2T] = {zb:3d} (fine-grid recount {zf:3d}); "
-              f"zeros/T = {zf/T:.2f}, zeros/sqrt(T) = {zf/np.sqrt(T):.2f}  [M={M}, grid={G}, {time.time()-t0:.0f}s]",
+        print(f"T={T:3d}: best sign changes in [T,2T] = {zb:3d} (fine-grid recount {zf:3d}); "
+              f"count/T = {zf/T:.2f}, count/sqrt(T) = {zf/np.sqrt(T):.2f}  [M={M}, grid={G}, {time.time()-t0:.0f}s]",
               flush=True)
 
 

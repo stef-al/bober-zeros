@@ -49,6 +49,10 @@ The proof in Lean follows `PROOF.md`, but takes a cruder route where that is eas
 The Lean summability theorem assumes $\lvert a_n\rvert \le 1$ and $\lvert a_1\rvert = 1$ and counts distinct positive zeros.
 The written proof also covers every nonzero bounded sequence (by scaling) and counts multiplicities.
 
+On the open right half-plane, Lean's `G` is $\Lambda(t)/(t+1)^3$. At a boundary pole $t=\pm ik$,
+Lean's totalized arithmetic gives `G a t = 0`. Step 2 of the written proof uses the analytic
+continuation $\Lambda(\pm ik)=\pi a_k$. The Jensen argument evaluates the function inside the half-plane.
+
 ## Building the Lean proof
 
 ```sh

@@ -56,6 +56,11 @@ def s_on_grid(a, t, chunk=32):
 
 def sign_change_brackets(t, values):
     """Disjoint sign-change intervals on an increasing real grid, skipping sampled zeros."""
+    t, values = np.asarray(t), np.asarray(values)
+    if t.ndim != 1 or t.shape != values.shape:
+        raise ValueError("expected a one-dimensional grid with one series value per point")
+    if not np.isfinite(t).all() or not np.all(t[1:] > t[:-1]):
+        raise ValueError("grid points must be finite and strictly increasing")
     if not np.isfinite(values).all():
         raise ValueError("non-finite series value on the zero-search grid")
     nonzero = np.flatnonzero(values)

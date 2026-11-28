@@ -52,11 +52,13 @@ class NumericalChecks(unittest.TestCase):
         np.testing.assert_equal(left, [1.2])
         np.testing.assert_equal(right, [1.5])
         self.assertLess(1 / right[0], 1 / x)
-        left, right = sign_change_brackets(t, np.array([-1., 0., 0., 1.]))
+        left, right = sign_change_brackets(t.tolist(), [-1., 0., 0., 1.])
         np.testing.assert_equal(left, [1.])
         np.testing.assert_equal(right, [2.])
         with self.assertRaises(ValueError):
             sign_change_brackets(t, np.array([1., np.nan, -1., 0.]))
+        with self.assertRaises(ValueError):
+            sign_change_brackets([2., 1.], [-1., 1.])
 
     def test_constant_numerator(self):
         self.assertEqual(zeros_in_H([1, -1]), ([], []))
